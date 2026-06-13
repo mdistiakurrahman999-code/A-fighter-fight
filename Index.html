@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>মোবাইল ফাইটিং গেম 🥊</title>
+    <style>
+        /* CSS: ডিজাইন */
+        body {
+            margin: 0;
+            padding: 0;
+            background: #2c3e50;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            color: white;
+            overflow: hidden;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        h1 {
+            font-size: 20px;
+            margin: 5px 0;
+        }
+
+        /* হেলথ বার */
+        .health-container {
+            display: flex;
+            width: 95%;
+            max-width: 600px;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .health-bar {
+            width: 45%;
+            height: 20px;
+            background-color: #c0392b;
+            border: 2px solid white;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .health-fill {
+            height: 100%;
+            width: 100%;
+            background-color: #2ecc71;
+            transition: width 0.1s ease;
+        }
+
+        .player-label {
+            position: absolute;
+            top: -18px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        /* গেমের মাঠ */
+        #game-stage {
+            width: 95%;
+            max-width: 600px;
+            height: 250px;
+            background: linear-gradient(to bottom, #34495e, #1a252f);
+            border: 3px solid #f1c40f;
+            position: relative;
+            box-shadow: 0px 5px 15px rgba(0,0,0,0.5);
+        }
+
+        /* ফাইটার */
+        .fighter {
+            width: 35px;
+            height: 70px;
+            position: absolute;
+            bottom: 0;
+            transition: transform 0.1s;
+        }
+
+        #player1 {
+            background-color: #3498db;
+            left: 50px;
+        }
+
+        #player2 {
+            background-color: #e67e22;
+            right: 50px;
+        }
+
+        /* ঘুষির ইফেক্ট */
+        .punch {
+            width: 20px;
+            height: 15px;
+            background-color: #f1c40f;
+            position: absolute;
+            top: 15px;
+            display: none;
+        }
+
+        #player1 .punch { right: -20px; }
+        #player2 .punch { left: -20px; }
+
+        /* গেম ওভার */
+        #game-over {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.9);
+            padding: 15px 30px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #f1c40f;
+            z-index: 10;
+        }
+
+        /* মোবাইল কন্ট্রোল বাটন সমূহ */
+        .mobile-controls {
+            display: flex;
+            width: 100%;
+            max-width: 600px;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 5px;
+        }
+
+        .ctrl-btn {
+            width: 50px;
+            height: 50px;
+            background: #34495e;
+            border: 2px solid white;
+            color: white;
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ctrl-btn:active {
+            background: #f1c40f;
+            color: black;
+        }
+
+        .punch-btn {
+            background: #e74c3c;
+        }
+
+        #reset-btn {
+            background: #2ecc71;
+            border: none;
+            padding: 8px 15px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>মোবাইল ফাইটিং গেম 🥊</h1>
+
+    <div class="health-container">
+        <div class="health-bar">
+            <span class="player-label">P1 (নীল)</span>
+            <div id="p1-health" class="health-fill"></div>
+        </div>
+        <div class="health-bar">
+            <span class="player-label">P2 (কমলা)</span>
+            <div id="p2-health" class="health-fill"></div>
+        </div>
+    </div>
+
+    <div id="game-stage">
+        <div id="player1" class="fighter">
+            <div id="p1-punch" class="punch"></div>
+        </div>
+        <div id="player2" class="fighter">
+            <div id="p2-punch" class="punch"></div>
+        </div>
+
+        <div id="game-over">
+            <h2 id="winner-text">জয়ী!</h2>
+            <button id="reset-btn" onclick="resetGame()">আবার খেলুন</button>
+        </div>
+    </div>
+
+    <div class="mobile-controls">
+        <div class="btn-group">
+            <div class="ctrl-btn" onclick="movePlayer(1, -15)">◀</div>
+            <div class="ctrl-btn" onclick="movePlayer(1, 15)">▶</div>
+            <div class="ctrl-btn punch-btn" onclick="hitPlayer(1)">👊</div>
+        </div>
+
+        <div class="btn-group">
+            <div class="ctrl-btn punch-btn" onclick="hitPlayer(2)">👊</div>
+            <div class="ctrl-btn" onclick="movePlayer(2, 15)">◀</div>
+            <div class="ctrl-btn" onclick="movePlayer(2, -15)">▶</div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript: গেম লজিক
+        const p1 = document.getElementById('player1');
+        const p2 = document.getElementById('player2');
+        const p1Punch = document.getElementById('p1-punch');
+        const p2Punch = document.getElementById('p2-punch');
+        const p1HealthBar = document.getElementById('p1-health');
+        const p2HealthBar = document.getElementById('p2-health');
+        const gameOverScreen = document.getElementById('game-over');
+        const winnerText = document.getElementById('winner-text');
+
+        let p1Left = 50;
+        let p2Right = 50;
+        let p1Health = 100;
+        let p2Health = 100;
+        let isGameOver = false;
+
+        // মুভমেন্ট ফাংশন
+        function movePlayer(player, distance) {
+            if (isGameOver) return;
+            
+            // স্টেজের সর্বোচ্চ উইডথ মোবাইল অনুযায়ী বের করা
+            const stageWidth = document.getElementById('game-stage').offsetWidth;
+
+            if (player === 1) {
+                p1Left += distance;
+                if (p1Left < 0) p1Left = 0;
+                if (p1Left > stageWidth - 40) p1Left = stageWidth - 40;
+                p1.style.left = p1Left + 'px';
+            } else {
+                p2Right += distance;
+                if (p2Right < 0) p2Right = 0;
+                if (p2Right > stageWidth - 40) p2Right = stageWidth - 40;
+                p2.style.right = p2Right + 'px';
+            }
+        }
+
+        // অ্যাটাক ফাংশন
+        function hitPlayer(player) {
+            if (isGameOver) return;
+
+            if (player === 1) {
+                p1Punch.style.display = 'block';
+                checkCollision(1);
+                setTimeout(() => p1Punch.style.display = 'none', 100);
+            } else {
+                p2Punch.style.display = 'block';
+                checkCollision(2);
+                setTimeout(() => p2Punch.style.display = 'none', 100);
+            }
+        }
+
+        // আঘাত লেগেছে কিনা তা চেক করা
+        function checkCollision(attacker) {
+            const stageWidth = document.getElementById('game-stage').offsetWidth;
+            const p1Pos = p1Left;
+            const p2Pos = stageWidth - p2Right - 35;
+
+            const distance = Math.abs(p1Pos - p2Pos);
+
+            // মোবাইল স্ক্রিন ছোট তাই রেঞ্জ ৫০ পিক্সেল করা হয়েছে
+            if (distance < 50) {
+                if (attacker === 1) {
+                    p2Health -= 10;
+                    if (p2Health < 0) p2Health = 0;
+                    p2HealthBar.style.width = p2Health + '%';
+                    p2.style.transform = 'translateX(5px)';
+                    setTimeout(() => p2.style.transform = 'translateX(0)', 100);
+                } else {
+                    p1Health -= 10;
+                    if (p1Health < 0) p1Health = 0;
+                    p1HealthBar.style.width = p1Health + '%';
+                    p1.style.transform = 'translateX(-5px)';
+                    setTimeout(() => p1.style.transform = 'translateX(0)', 100);
+                }
+                checkGameOver();
+            }
+        }
+
+        function checkGameOver() {
+            if (p1Health <= 0) {
+                winnerText.innerText = "🏆 প্লেয়ার ২ জয়ী!";
+                endGame();
+            } else if (p2Health <= 0) {
+                winnerText.innerText = "🏆 প্লেয়ার ১ জয়ী!";
+                endGame();
+            }
+        }
+
+        function endGame() {
+            isGameOver = true;
+            gameOverScreen.style.display = 'block';
+        }
+
+        function resetGame() {
+            p1Health = 100;
+            p2Health = 100;
+            p1Left = 50;
+            p2Right = 50;
+            p1.style.left = p1Left + 'px';
+            p2.style.right = p2Right + 'px';
+            p1HealthBar.style.width = '100%';
+            p2HealthBar.style.width = '100%';
+            gameOverScreen.style.display = 'none';
+            isGameOver = false;
+        }
+    </script>
+</body>
+  </html>
+  
